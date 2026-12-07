@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
+import no.aurel.backend.about.dto.AboutFocusRequest;
 import no.aurel.backend.about.dto.AboutRequest;
 import no.aurel.backend.about.dto.AboutResponse;
 import no.aurel.backend.image.ImageFormat;
@@ -29,6 +30,15 @@ public class AboutService {
         AboutContent content = load();
         content.setHeading(request.heading().trim());
         content.setBody(request.body().trim());
+        return AboutResponse.from(content);
+    }
+
+    public AboutResponse updateFocus(AboutFocusRequest request) {
+        AboutContent content = load();
+        content.setFocusDesktopX(request.desktop().x());
+        content.setFocusDesktopY(request.desktop().y());
+        content.setFocusMobileX(request.mobile().x());
+        content.setFocusMobileY(request.mobile().y());
         return AboutResponse.from(content);
     }
 

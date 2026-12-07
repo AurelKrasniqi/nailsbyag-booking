@@ -85,6 +85,8 @@ function App() {
             heading={about.heading}
             body={about.body}
             imageSrc={about.imageUrl ?? DEFAULT_ABOUT_IMAGE}
+            desktopFocus={about.desktopFocus}
+            mobileFocus={about.mobileFocus}
           />
         </section>
       )}

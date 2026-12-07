@@ -31,4 +31,17 @@ public class AboutContent {
     // Null = default photo. Otherwise when the photo was uploaded (changes the image address, so browsers refetch).
     @Column(name = "image_version")
     private Long imageVersion;
+
+    // Which part of the photo stays in view when it is cropped (percent, 0-100), per screen type
+    @Column(name = "focus_desktop_x", nullable = false)
+    private int focusDesktopX;
+
+    @Column(name = "focus_desktop_y", nullable = false)
+    private int focusDesktopY;
+
+    @Column(name = "focus_mobile_x", nullable = false)
+    private int focusMobileX;
+
+    @Column(name = "focus_mobile_y", nullable = false)
+    private int focusMobileY;
 }

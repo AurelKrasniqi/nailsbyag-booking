@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import no.aurel.backend.about.dto.AboutFocusRequest;
 import no.aurel.backend.about.dto.AboutRequest;
 import no.aurel.backend.about.dto.AboutResponse;
 
@@ -33,6 +34,11 @@ public class AboutController {
     @PutMapping
     public AboutResponse updateText(@Valid @RequestBody AboutRequest request) {
         return service.updateText(request);
+    }
+
+    @PutMapping("/focus")
+    public AboutResponse updateFocus(@Valid @RequestBody AboutFocusRequest request) {
+        return service.updateFocus(request);
     }
 
     @GetMapping("/image")

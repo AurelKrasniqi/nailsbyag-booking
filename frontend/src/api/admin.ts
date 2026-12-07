@@ -1,6 +1,6 @@
 // Everything the admin page sends to the backend. Admin endpoints need HTTP Basic credentials on every request.
 // The credentials live in sessionStorage: they survive a page refresh but disappear when the tab is closed.
-import type { About } from './about'
+import type { About, FocusPoint } from './about'
 import type { TermsSection } from './terms'
 import type { AddOn } from './addOns'
 import type { SalonService } from './salonServices'
@@ -188,6 +188,11 @@ export async function saveTerms(sections: TermsSection[]): Promise<TermsSection[
 
 export async function saveAboutText(heading: string, body: string): Promise<About> {
   const response = await adminFetch('/api/about', { method: 'PUT', body: JSON.stringify({ heading, body }) })
+  return response.json()
+}
+
+export async function saveAboutFocus(desktop: FocusPoint, mobile: FocusPoint): Promise<About> {
+  const response = await adminFetch('/api/about/focus', { method: 'PUT', body: JSON.stringify({ desktop, mobile }) })
   return response.json()
 }
 

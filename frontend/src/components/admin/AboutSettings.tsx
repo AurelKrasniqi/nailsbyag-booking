@@ -45,7 +45,13 @@ export function AboutSettings({ onUnauthorized }: { onUnauthorized: () => void }
 
       {about && (
         <div className="preview-frame">
-          <AboutSection heading={about.heading} body={about.body} imageSrc={about.imageUrl ?? DEFAULT_ABOUT_IMAGE} />
+          <AboutSection
+            heading={about.heading}
+            body={about.body}
+            imageSrc={about.imageUrl ?? DEFAULT_ABOUT_IMAGE}
+            desktopFocus={about.desktopFocus}
+            mobileFocus={about.mobileFocus}
+          />
         </div>
       )}
 

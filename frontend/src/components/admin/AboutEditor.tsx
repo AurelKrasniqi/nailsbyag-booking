@@ -1,8 +1,13 @@
 import { useEffect, useState } from 'react'
-import { deleteAboutImage, saveAboutText, UnauthorizedError, uploadAboutImage } from '../../api/admin'
-import { DEFAULT_ABOUT_IMAGE, type About } from '../../api/about'
+import { deleteAboutImage, saveAboutFocus, saveAboutText, UnauthorizedError, uploadAboutImage } from '../../api/admin'
+import { DEFAULT_ABOUT_IMAGE, type About, type FocusPoint } from '../../api/about'
 import { AboutSection } from '../AboutSection'
+import { FocusPicker } from './FocusPicker'
 import { ImagePicker } from './ImagePicker'
+
+function samePoint(a: FocusPoint, b: FocusPoint): boolean {
+  return a.x === b.x && a.y === b.y
+}
 
 const MAX_HEADING = 100
 const MAX_BODY = 3000
@@ -24,6 +29,8 @@ export function AboutEditor({ about, onUnauthorized, onDirtyChange, onSaved }: P
   // A photo picked but not saved yet (already shrunk), with the temporary address used to show it
   const [pending, setPending] = useState<{ blob: Blob; url: string } | null>(null)
   const [useDefaultImage, setUseDefaultImage] = useState(false)
+  const [desktopFocus, setDesktopFocus] = useState(about.desktopFocus)
+  const [mobileFocus, setMobileFocus] = useState(about.mobileFocus)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -31,7 +38,8 @@ export function AboutEditor({ about, onUnauthorized, onDirtyChange, onSaved }: P
   const bodyOk = body.trim().length > 0 && body.length <= MAX_BODY
   const textChanged = heading.trim() !== about.heading || body.trim() !== about.body
   const imageChanged = pending !== null || (useDefaultImage && about.imageUrl !== null)
-  const dirty = textChanged || imageChanged
+  const focusChanged = !samePoint(desktopFocus, about.desktopFocus) || !samePoint(mobileFocus, about.mobileFocus)
+  const dirty = textChanged || imageChanged || focusChanged
 
   useEffect(() => {
     onDirtyChange(dirty)
@@ -57,6 +65,7 @@ export function AboutEditor({ about, onUnauthorized, onDirtyChange, onSaved }: P
       if (textChanged) result = await saveAboutText(heading, body)
       if (pending) result = await uploadAboutImage(pending.blob)
       else if (useDefaultImage && about.imageUrl !== null) result = await deleteAboutImage()
+      if (focusChanged) result = await saveAboutFocus(desktopFocus, mobileFocus)
       onSaved(result)
     } catch (e) {
       if (e instanceof UnauthorizedError) onUnauthorized()
@@ -71,6 +80,8 @@ export function AboutEditor({ about, onUnauthorized, onDirtyChange, onSaved }: P
     setBody(about.body)
     replacePending(null)
     setUseDefaultImage(false)
+    setDesktopFocus(about.desktopFocus)
+    setMobileFocus(about.mobileFocus)
     setError(null)
   }
 
@@ -119,6 +130,18 @@ export function AboutEditor({ about, onUnauthorized, onDirtyChange, onSaved }: P
 
       <div className="editor-field">
         <div className="editor-label-row">
+          <span className="editor-label">Utsnitt av bildet</span>
+        </div>
+        <FocusPicker
+          src={previewImage}
+          desktop={desktopFocus}
+          mobile={mobileFocus}
+          onChange={(device, point) => (device === 'desktop' ? setDesktopFocus(point) : setMobileFocus(point))}
+        />
+      </div>
+
+      <div className="editor-field">
+        <div className="editor-label-row">
           <span className="editor-label">Forhåndsvisning</span>
         </div>
         <div className="preview-frame">
@@ -126,10 +149,12 @@ export function AboutEditor({ about, onUnauthorized, onDirtyChange, onSaved }: P
             heading={heading.trim() || 'Overskrift'}
             body={body.trim() || 'Teksten din vises her.'}
             imageSrc={previewImage}
+            desktopFocus={desktopFocus}
+            mobileFocus={mobileFocus}
           />
         </div>
         <p className="field-hint">
-          Oppdateres mens du skriver. På mobil står bildet under teksten, og det beskjæres litt for å passe.
+          Oppdateres mens du skriver. På mobil står bildet under teksten. Hvilket utsnitt som vises velger du over.
         </p>
       </div>
 

@@ -670,14 +670,19 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 100% 20%;
+  /* Set per screen type from the admin page (see AboutSection) */
+  object-position: var(--focus-mobile, 50% 35%);
 }
 
-/* On desktop the box would otherwise be a wide, short strip that crops a portrait photo hard.
-   A portrait aspect ratio keeps most of the photo (and the person) in frame. */
+/* On desktop the photo is as tall as the text, but never shorter than this, so it is not a short strip.
+   Do NOT fix the height with aspect-ratio: then the text can grow taller than the box and get cut off. */
 @media (min-width: 760px) {
   .about-image {
-    aspect-ratio: 4 / 5;
+    min-height: 520px;
+  }
+
+  .about-image img {
+    object-position: var(--focus-desktop, 50% 20%);
   }
 }
 
@@ -1194,4 +1199,92 @@
     grid-row: 1 / span 2;
     align-self: center;
   }
+}
+
+/* Admin: pick which part of the "Om oss" photo stays in view (phone and desktop) */
+.focus-toggle {
+  display: inline-flex;
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--border);
+}
+
+.focus-toggle button {
+  padding: 0.4rem 1.1rem;
+  font-family: var(--font-body);
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.focus-toggle button.active {
+  color: var(--ink);
+  background: var(--card-bg);
+  box-shadow: inset 0 -2px 0 var(--gold);
+}
+
+.focus-target {
+  position: relative;
+  max-width: 320px;
+  margin-bottom: 1rem;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+.focus-target img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.focus-marker {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  transform: translate(-50%, -50%);
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--gold), 0 0 6px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+.focus-crops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.focus-crops figure {
+  margin: 0;
+}
+
+.focus-crops figcaption {
+  margin-top: 0.3rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.focus-crop {
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.focus-crop img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Same proportions as the real box: tall on desktop, wide and short on a phone */
+.focus-crop-desktop {
+  width: 160px;
+  aspect-ratio: 4 / 5;
+}
+
+.focus-crop-mobile {
+  width: 240px;
+  aspect-ratio: 8 / 5;
 }
