@@ -670,7 +670,15 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 35%;
+  object-position: center 20%;
+}
+
+/* On desktop the box would otherwise be a wide, short strip that crops a portrait photo hard.
+   A portrait aspect ratio keeps most of the photo (and the person) in frame. */
+@media (min-width: 760px) {
+  .about-image {
+    aspect-ratio: 4 / 5;
+  }
 }
 
 /* Add-to-cart button on each treatment */
