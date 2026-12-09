@@ -162,7 +162,11 @@ public class PdfStatementWriter {
             cell(table, DATE.format(line.start()), BODY, Element.ALIGN_LEFT);
             cell(table, TIME.format(line.start()), BODY, Element.ALIGN_LEFT);
             cell(table, line.description(), BODY, Element.ALIGN_LEFT);
-            cell(table, line.paymentMethod() == PaymentMethod.VIPPS ? "Vipps" : "Salong", BODY, Element.ALIGN_LEFT);
+            cell(table, switch (line.paymentMethod()) {
+                case VIPPS -> "Vipps";
+                case FREE -> "Gratis";
+                case AT_SALON -> "Salong";
+            }, BODY, Element.ALIGN_LEFT);
             cell(table, kr(line.grossOre()), BODY, Element.ALIGN_RIGHT);
         }
         PdfPCell total = new PdfPCell(new Phrase("Sum", BOLD));

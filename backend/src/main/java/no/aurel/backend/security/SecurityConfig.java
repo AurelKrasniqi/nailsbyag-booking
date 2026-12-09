@@ -36,6 +36,8 @@ public class SecurityConfig {
                                 // Shown in the public footer; only the weekly hours are public, not the days off
                                 "/api/employees/*/opening-hours",
                                 "/api/add-ons", "/api/payment-options",
+                                // The booking page checks a typed discount code (the list of codes stays admin only)
+                                "/api/discount-codes/check",
                                 // The "Om oss" box on the public site, and its photo
                                 "/api/about", "/api/about/image",
                                 // The sales terms page

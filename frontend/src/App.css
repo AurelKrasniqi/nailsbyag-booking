@@ -1288,3 +1288,31 @@
   width: 240px;
   aspect-ratio: 8 / 5;
 }
+
+/* Discount code field under the payment box in the booking dialog */
+.discount-field {
+  margin-top: 0.75rem;
+}
+
+.discount-field label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.discount-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.discount-row input {
+  flex: 1;
+  min-width: 0;
+  text-transform: uppercase;
+}
+
+.discount-applied {
+  margin: 0;
+  font-size: 0.95rem;
+}

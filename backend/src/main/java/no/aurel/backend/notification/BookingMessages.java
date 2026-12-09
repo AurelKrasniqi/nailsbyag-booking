@@ -46,6 +46,9 @@ public final class BookingMessages {
         if (a.paymentMethod() == PaymentMethod.VIPPS && a.paymentStatus() == PaymentStatus.PAID) {
             return "betalt med Vipps";
         }
+        if (a.paymentMethod() == PaymentMethod.FREE) {
+            return "gratis med rabattkode";
+        }
         return "betales i salongen";
     }
 }

@@ -40,9 +40,12 @@ export interface AdminAppointment {
   startTime: string
   endTime: string
   comment: string | null
-  paymentMethod: 'AT_SALON' | 'VIPPS'
+  paymentMethod: 'AT_SALON' | 'VIPPS' | 'FREE'
   paymentStatus: 'UNPAID' | 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED'
   status: 'BOOKED' | 'CANCELLED' | 'COMPLETED'
+  // The discount code used (null = none) and how many kroner it took off
+  discountCode: string | null
+  discountNok: number
 }
 
 // Mirrors AddOnResponse.java, including whether the extra is switched on
@@ -308,4 +311,28 @@ export async function fetchAccountingPdf(from: string, to: string, newestFirst: 
   const query = new URLSearchParams({ from, to, newestFirst: String(newestFirst) })
   const response = await adminFetch(`/api/admin/accounting/statement.pdf?${query}`)
   return response.blob()
+}
+
+// Mirrors DiscountCodeResponse.java
+export interface DiscountCode {
+  id: number
+  code: string
+  percent: number
+  active: boolean
+}
+
+export async function fetchDiscountCodes(): Promise<DiscountCode[]> {
+  return (await adminFetch('/api/discount-codes')).json()
+}
+
+export async function createDiscountCode(code: string, percent: number): Promise<DiscountCode> {
+  return (await adminFetch('/api/discount-codes', { method: 'POST', body: JSON.stringify({ code, percent }) })).json()
+}
+
+export async function setDiscountCodeActive(id: number, active: boolean): Promise<DiscountCode> {
+  return (await adminFetch(`/api/discount-codes/${id}?active=${active}`, { method: 'PATCH' })).json()
+}
+
+export async function deleteDiscountCode(id: number): Promise<void> {
+  await adminFetch(`/api/discount-codes/${id}`, { method: 'DELETE' })
 }

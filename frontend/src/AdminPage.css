@@ -1053,3 +1053,22 @@
   gap: 0.35rem;
   font-size: 0.9rem;
 }
+
+/* Discount codes page: the form that makes a code, and the row buttons */
+.discount-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-end;
+  margin-bottom: 0.5rem;
+}
+
+.discount-form .editor-field {
+  margin: 0;
+}
+
+.discount-actions {
+  display: flex;
+  gap: 1rem;
+  white-space: nowrap;
+}

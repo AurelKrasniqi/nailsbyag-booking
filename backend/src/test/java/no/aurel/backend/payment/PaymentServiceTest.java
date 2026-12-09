@@ -40,7 +40,7 @@ class PaymentServiceTest {
     private static AppointmentResponse appointment(AppointmentStatus status) {
         return new AppointmentResponse(1L, 1L, "Kari", "40012345", 2L, "Agneta", List.of(10L), List.of("Pedikyr"), List.of(),
                 PRICE, LocalDateTime.of(2026, 10, 20, 10, 0), LocalDateTime.of(2026, 10, 20, 11, 0), null, TOKEN,
-                PaymentMethod.VIPPS, PaymentStatus.PENDING, status);
+                PaymentMethod.VIPPS, PaymentStatus.PENDING, status, null, 0);
     }
 
     private void givenPendingBooking() {

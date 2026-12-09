@@ -22,12 +22,12 @@ public class BookingService {
     private final PaymentService paymentService;
 
     public BookingResult book(AppointmentRequest request) {
-        // Refuse before anything is saved: the page hides the option, but the browser is never trusted
-        if (request.paymentMethod() == PaymentMethod.VIPPS && !paymentService.onlinePaymentEnabled()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nettbetaling er ikke tilgjengelig. Velg å betale i salongen.");
+        // Every booking is paid online. Refuse before anything is saved when online payment is switched off.
+        if (!paymentService.onlinePaymentEnabled()) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Nettbetaling er ikke tilgjengelig akkurat nå. Prøv igjen senere.");
         }
 
-        // 1. Hold the time (or confirm it, when paying at the salon)
+        // 1. Hold the time (or confirm it straight away when a code covered the whole price)
         AppointmentResponse appointment = appointmentService.create(request);
         if (appointment.paymentMethod() != PaymentMethod.VIPPS) {
             return new BookingResult(appointment, null);
@@ -39,7 +39,7 @@ public class BookingService {
         } catch (PaymentGatewayException e) {
             appointmentService.markPaymentFailed(appointment.publicToken());
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
-                    "Kunne ikke starte betalingen med Vipps. Prøv igjen, eller velg å betale i salongen.", e);
+                    "Kunne ikke starte betalingen med Vipps. Prøv igjen om litt.", e);
         }
     }
 

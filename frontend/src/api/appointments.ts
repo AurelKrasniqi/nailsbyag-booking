@@ -1,4 +1,5 @@
-export type PaymentMethod = 'AT_SALON' | 'VIPPS'
+// AT_SALON only exists on old bookings. New ones are VIPPS, or FREE when a discount code covered the whole price.
+export type PaymentMethod = 'AT_SALON' | 'VIPPS' | 'FREE'
 
 // Mirrors AppointmentRequest.java
 export interface BookingRequest {
@@ -15,7 +16,8 @@ export interface BookingRequest {
   }
   // Optional note to AG, max 500 characters
   comment?: string
-  paymentMethod: PaymentMethod
+  // Optional discount code. The backend checks it again and works out the price.
+  discountCode?: string
 }
 
 // The part of AppointmentResponse.java the customer-facing screens need

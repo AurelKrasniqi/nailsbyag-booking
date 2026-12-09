@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import lombok.RequiredArgsConstructor;
+import no.aurel.backend.discount.dto.DiscountCheckResponse;
 import no.aurel.backend.discount.dto.DiscountCodeRequest;
 import no.aurel.backend.discount.dto.DiscountCodeResponse;
 
@@ -47,8 +48,23 @@ public class DiscountCodeService {
         repository.delete(find(id));
     }
 
+    // What the booking page needs to show the discount: the percentage. Same rules as when booking.
+    @Transactional(readOnly = true)
+    public DiscountCheckResponse check(String typedCode) {
+        DiscountCode code = requireActive(typedCode);
+        return new DiscountCheckResponse(code.getCode(), code.getPercent());
+    }
+
+    // The code the customer typed, if it exists and is switched on. Anything else is a clear 400 for the booking page.
+    @Transactional(readOnly = true)
+    public DiscountCode requireActive(String typedCode) {
+        return repository.findByCode(normalize(typedCode))
+                .filter(DiscountCode::isActive)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ugyldig rabattkode."));
+    }
+
     // "beauty10 " and "BEAUTY10" are the same code
-    static String normalize(String code) {
+    public static String normalize(String code) {
         return code.trim().toUpperCase(Locale.ROOT);
     }
 

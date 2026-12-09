@@ -22,7 +22,7 @@ class BookingMessagesTest {
         return new AppointmentResponse(1L, 2L, "Kari Nordmann", "912 34 567", 3L, "Agneta",
                 List.of(4L), List.of("Gellack"), addOns, 750,
                 LocalDateTime.of(2026, 10, 15, 14, 0), LocalDateTime.of(2026, 10, 15, 15, 30),
-                comment, "token", method, paymentStatus, AppointmentStatus.BOOKED);
+                comment, "token", method, paymentStatus, AppointmentStatus.BOOKED, null, 0);
     }
 
     @Test

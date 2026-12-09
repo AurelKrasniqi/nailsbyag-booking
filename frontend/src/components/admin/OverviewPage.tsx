@@ -21,6 +21,7 @@ const BLOCKS_SHOWN = 4
 const SHORTCUTS = [
   { href: '#/admin/apningstider', title: 'Åpningstider', text: 'Faste åpningstider og ekstra åpent' },
   { href: '#/admin/priser', title: 'Priser', text: 'Behandlinger, priser og tillegg' },
+  { href: '#/admin/rabattkoder', title: 'Rabattkoder', text: 'Lag og slå av rabattkoder' },
   { href: '#/admin/meldinger', title: 'Meldinger', text: 'SMS-ene kundene får' },
   { href: '#/admin/om-oss', title: 'Om oss', text: 'Tekst og bilde på forsiden' },
 ]

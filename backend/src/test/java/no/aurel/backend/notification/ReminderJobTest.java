@@ -41,7 +41,7 @@ class ReminderJobTest {
         return new AppointmentResponse(7L, 2L, "Kari Nordmann", phone, 3L, "Agneta",
                 List.of(4L), List.of("Gellack"), List.of(), 750,
                 LocalDateTime.of(2026, 10, 16, 14, 0), LocalDateTime.of(2026, 10, 16, 15, 30),
-                null, "token", PaymentMethod.AT_SALON, PaymentStatus.UNPAID, AppointmentStatus.BOOKED);
+                null, "token", PaymentMethod.AT_SALON, PaymentStatus.UNPAID, AppointmentStatus.BOOKED, null, 0);
     }
 
     private ReminderJob jobAt(int hour) {

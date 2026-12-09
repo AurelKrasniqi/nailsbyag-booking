@@ -19,7 +19,7 @@ class MessageTemplateRendererTest {
         return new AppointmentResponse(1L, 2L, "Kari Nordmann", "912 34 567", 3L, "Agneta",
                 List.of(4L, 5L), List.of("Gellack", "Pedikyr"), List.of(), 750,
                 LocalDateTime.of(2026, 10, 15, 14, 0), LocalDateTime.of(2026, 10, 15, 15, 30),
-                null, "token", PaymentMethod.AT_SALON, PaymentStatus.UNPAID, AppointmentStatus.BOOKED);
+                null, "token", PaymentMethod.AT_SALON, PaymentStatus.UNPAID, AppointmentStatus.BOOKED, null, 0);
     }
 
     @Test

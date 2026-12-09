@@ -87,6 +87,13 @@ public class Appointment {
     @Column(name = "payment_status", nullable = false, length = 20)
     private PaymentStatus paymentStatus;
 
+    // The discount code used (copied as text) and how many kroner it took off. totalPriceNok is already reduced.
+    @Column(name = "discount_code", length = 30)
+    private String discountCode;
+
+    @Column(name = "discount_nok", nullable = false)
+    private int discountNok;
+
     // When the reminder text went out (or was deemed unnecessary). Null = still to be sent.
     @Column(name = "reminder_sent_at")
     private LocalDateTime reminderSentAt;

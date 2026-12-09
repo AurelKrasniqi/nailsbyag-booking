@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import type { AddOn } from '../api/addOns'
-import { ApiError, createAppointment, type Appointment, type PaymentMethod } from '../api/appointments'
+import { ApiError, createAppointment, type Appointment } from '../api/appointments'
 import { fetchEmployees } from '../api/availability'
+import { checkDiscountCode, discountNok, type DiscountCheck } from '../api/discount'
 import { fetchPaymentOptions } from '../api/paymentOptions'
 import type { SalonService } from '../api/salonServices'
 import { chosenAddOns, formatChoice, formatDuration, totalDurationMinutes, totalPriceNok } from '../cart'
@@ -42,9 +43,13 @@ export function BookingDialog({ items, extras, quantities, onQuantityChange, onC
   const [phoneError, setPhoneError] = useState(false)
   const [email, setEmail] = useState('')
   const [comment, setComment] = useState('')
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('AT_SALON')
-  // Online payment is only offered when the backend has it switched on. Until we know, only paying at the salon.
-  const [vippsEnabled, setVippsEnabled] = useState(false)
+  // Everything is paid with Vipps. null = not known yet; false = switched off in the backend, so booking is blocked.
+  const [vippsEnabled, setVippsEnabled] = useState<boolean | null>(null)
+  // The discount code: what is typed, the code once it has been checked, and why a check failed
+  const [codeInput, setCodeInput] = useState('')
+  const [discount, setDiscount] = useState<DiscountCheck | null>(null)
+  const [codeError, setCodeError] = useState<string | null>(null)
+  const [checkingCode, setCheckingCode] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [confirmation, setConfirmation] = useState<Appointment | null>(null)
@@ -67,11 +72,35 @@ export function BookingDialog({ items, extras, quantities, onQuantityChange, onC
 
   const serviceIds = items.map((s) => s.id)
   const choices = chosenAddOns(extras, quantities)
+  // Price before and after the code. The backend works out the real price again when booking.
+  const fullPrice = totalPriceNok(items, choices)
+  const discountAmount = discount ? discountNok(fullPrice, discount.percent) : 0
+  const priceToPay = fullPrice - discountAmount
   const chosen = selection && selection.time ? { date: selection.date, time: selection.time } : null
 
   function close() {
     if (step === 'done') onBooked()
     else onClose()
+  }
+
+  async function applyCode() {
+    if (!codeInput.trim()) return
+    setCheckingCode(true)
+    setCodeError(null)
+    try {
+      setDiscount(await checkDiscountCode(codeInput))
+    } catch (e) {
+      setDiscount(null)
+      setCodeError(e instanceof ApiError && e.status === 400 ? 'Ugyldig rabattkode.' : 'Kunne ikke sjekke koden. Prøv igjen.')
+    } finally {
+      setCheckingCode(false)
+    }
+  }
+
+  function removeCode() {
+    setDiscount(null)
+    setCodeInput('')
+    setCodeError(null)
   }
 
   async function submit(event: FormEvent) {
@@ -91,7 +120,7 @@ export function BookingDialog({ items, extras, quantities, onQuantityChange, onC
         startTime: `${chosen.date}T${chosen.time}`,
         customer: { name: name.trim(), phone: phone.trim(), email: email.trim() || undefined },
         comment: comment.trim() || undefined,
-        paymentMethod: vippsEnabled ? paymentMethod : 'AT_SALON',
+        discountCode: discount?.code,
       })
       if (result.paymentRedirectUrl) {
         // Pay online: the time is held for a few minutes while the customer pays. Leave for the payment page;
@@ -108,6 +137,10 @@ export function BookingDialog({ items, extras, quantities, onQuantityChange, onC
         setSelection(null)
         setReloadToken((t) => t + 1)
         setStep('pick')
+      } else if (e instanceof ApiError && e.status === 400 && discount) {
+        // The code was switched off (or removed) after it was checked
+        setDiscount(null)
+        setSubmitError('Rabattkoden er ikke lenger gyldig. Prøv uten koden, eller en annen kode.')
       } else {
         setSubmitError('Noe gikk galt under bookingen. Sjekk opplysningene og prøv igjen.')
       }
@@ -137,7 +170,7 @@ export function BookingDialog({ items, extras, quantities, onQuantityChange, onC
             <p className="modal-summary">
               {items.map((s) => s.name).join(' + ')}
               {choices.length > 0 && <> + {choices.map(formatChoice).join(', ')}</>} ·{' '}
-              {formatDuration(totalDurationMinutes(items, choices))} · <strong>{totalPriceNok(items, choices)} kr</strong>
+              {formatDuration(totalDurationMinutes(items, choices))} · <strong>{fullPrice} kr</strong>
             </p>
           </>
         )}
@@ -236,45 +269,71 @@ export function BookingDialog({ items, extras, quantities, onQuantityChange, onC
               <span className="char-count">{comment.length}/500</span>
             </label>
 
-            {!vippsEnabled && <p className="pay-at-salon-note">Du betaler i salongen når du kommer til timen.</p>}
-
-            {vippsEnabled && (
             <fieldset className="payment-choice">
               <legend>Betaling</legend>
-              <label className={`payment-option ${paymentMethod === 'AT_SALON' ? 'selected' : ''}`}>
-                <input
-                  type="radio"
-                  name="payment"
-                  checked={paymentMethod === 'AT_SALON'}
-                  onChange={() => setPaymentMethod('AT_SALON')}
-                />
+              <div className="payment-option selected">
                 <span>
-                  <strong>Betal i salongen</strong>
-                  <small>Du betaler når du kommer til timen.</small>
+                  <strong>
+                    {priceToPay > 0 ? `Betal med Vipps (${priceToPay} kr)` : 'Ingenting å betale'}
+                  </strong>
+                  <small>
+                    {priceToPay > 0
+                      ? 'Du sendes til Vipps. Tiden holdes av i 10 minutter mens du betaler.'
+                      : 'Rabattkoden dekker hele prisen, så du trenger ikke betale.'}
+                  </small>
                 </span>
-              </label>
-              <label className={`payment-option ${paymentMethod === 'VIPPS' ? 'selected' : ''}`}>
-                <input
-                  type="radio"
-                  name="payment"
-                  checked={paymentMethod === 'VIPPS'}
-                  onChange={() => setPaymentMethod('VIPPS')}
-                />
-                <span>
-                  <strong>Betal nå med Vipps ({totalPriceNok(items, choices)} kr)</strong>
-                  <small>Du sendes til Vipps. Tiden holdes av i 10 minutter mens du betaler.</small>
-                </span>
-              </label>
+              </div>
+
+              <div className="discount-field">
+                <label htmlFor="discount-code">Rabattkode</label>
+                {discount ? (
+                  <p className="discount-applied">
+                    <strong>{discount.code}</strong>: {discount.percent} % rabatt (−{discountAmount} kr){' '}
+                    <button type="button" className="link-button" onClick={removeCode}>
+                      Fjern
+                    </button>
+                  </p>
+                ) : (
+                  <div className="discount-row">
+                    <input
+                      id="discount-code"
+                      value={codeInput}
+                      onChange={(e) => {
+                        setCodeInput(e.target.value)
+                        setCodeError(null)
+                      }}
+                      onKeyDown={(e) => {
+                        // Enter should check the code, not submit the whole booking form
+                        if (e.key === 'Enter') {
+                          e.preventDefault()
+                          void applyCode()
+                        }
+                      }}
+                      maxLength={30}
+                      autoComplete="off"
+                      autoCapitalize="characters"
+                      aria-invalid={codeError !== null}
+                    />
+                    <button type="button" className="button" disabled={checkingCode || !codeInput.trim()} onClick={applyCode}>
+                      {checkingCode ? 'Sjekker…' : 'Bruk'}
+                    </button>
+                  </div>
+                )}
+                {codeError && <span className="error">{codeError}</span>}
+              </div>
             </fieldset>
+
+            {vippsEnabled === false && (
+              <p className="error">Nettbetaling er ikke tilgjengelig akkurat nå. Prøv igjen senere.</p>
             )}
 
             {submitError && <p className="error">{submitError}</p>}
 
             <div className="modal-footer">
-              <button type="submit" className="button" disabled={submitting}>
+              <button type="submit" className="button" disabled={submitting || vippsEnabled === false}>
                 {submitting
-                  ? paymentMethod === 'VIPPS' ? 'Sender deg til Vipps…' : 'Booker…'
-                  : paymentMethod === 'VIPPS' ? 'Gå til betaling' : 'Bekreft booking'}
+                  ? priceToPay > 0 ? 'Sender deg til Vipps…' : 'Booker…'
+                  : priceToPay > 0 ? 'Gå til betaling' : 'Bekreft booking'}
               </button>
             </div>
           </form>

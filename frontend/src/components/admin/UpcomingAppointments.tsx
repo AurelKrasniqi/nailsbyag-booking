@@ -73,8 +73,20 @@ export function UpcomingAppointments({ onUnauthorized }: { onUnauthorized: () =>
               )}
               <br />
               <span className={a.paymentStatus === 'PAID' ? 'admin-success' : 'admin-muted'}>
-                {a.paymentStatus === 'PAID' ? '✓ Betalt med Vipps' : 'Betaler i salongen'}
+                {a.paymentMethod === 'FREE'
+                  ? '✓ Gratis med rabattkode'
+                  : a.paymentStatus === 'PAID'
+                    ? '✓ Betalt med Vipps'
+                    : 'Betaler i salongen'}
               </span>
+              {a.discountCode && (
+                <>
+                  <br />
+                  <span className="admin-muted">
+                    Rabattkode {a.discountCode} (−{a.discountNok} kr)
+                  </span>
+                </>
+              )}
               {a.comment && (
                 <>
                   <br />

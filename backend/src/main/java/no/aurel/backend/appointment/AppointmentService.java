@@ -27,6 +27,9 @@ import no.aurel.backend.availability.AvailabilityService;
 import no.aurel.backend.customer.Customer;
 import no.aurel.backend.customer.CustomerRepository;
 import no.aurel.backend.customer.dto.CustomerRequest;
+import no.aurel.backend.discount.DiscountCalculator;
+import no.aurel.backend.discount.DiscountCode;
+import no.aurel.backend.discount.DiscountCodeService;
 import no.aurel.backend.employee.Employee;
 import no.aurel.backend.employee.EmployeeRepository;
 import no.aurel.backend.salonservice.SalonService;
@@ -46,6 +49,7 @@ public class AppointmentService {
     private final SalonServiceRepository salonServiceRepository;
     private final AvailabilityService availabilityService;
     private final AddOnService addOnService;
+    private final DiscountCodeService discountCodeService;
     private final Clock clock;
     private final ApplicationEventPublisher events;
 
@@ -110,6 +114,16 @@ public class AppointmentService {
         int totalPrice = services.stream().mapToInt(SalonService::getPriceNok).sum()
                 + addOns.stream().mapToInt(ResolvedAddOn::totalPriceNok).sum();
 
+        // The code is checked again here (never trust the browser). The discount comes off the whole price,
+        // so everything after this (Vipps amount, refund, income) automatically uses the reduced price.
+        boolean hasCode = request.discountCode() != null && !request.discountCode().isBlank();
+        int discount = 0;
+        if (hasCode) {
+            DiscountCode code = discountCodeService.requireActive(request.discountCode());
+            discount = DiscountCalculator.discountNok(totalPrice, code.getPercent());
+            totalPrice -= discount;
+        }
+
         Appointment appointment = new Appointment();
         appointment.setCustomer(findOrCreateCustomer(request.customer()));
         appointment.setEmployee(employee);
@@ -117,6 +131,10 @@ public class AppointmentService {
         appointment.setStartTime(request.startTime());
         appointment.setEndTime(request.startTime().plusMinutes(totalMinutes));
         appointment.setTotalPriceNok(totalPrice);
+        if (hasCode) {
+            appointment.setDiscountCode(DiscountCodeService.normalize(request.discountCode()));
+            appointment.setDiscountNok(discount);
+        }
         // Copy name, price and duration of each extra, so later price edits do not change this appointment
         appointment.setAddOns(addOns.stream()
                 .map(a -> new AppointmentAddOn(a.addOn().getId(), a.addOn().getName(), a.quantity(),
@@ -131,16 +149,18 @@ public class AppointmentService {
             appointment.setReminderSentAt(LocalDateTime.now(clock));
         }
 
-        PaymentMethod method = request.paymentMethod() == null ? PaymentMethod.AT_SALON : request.paymentMethod();
-        appointment.setPaymentMethod(method);
-        if (method == PaymentMethod.VIPPS) {
+        // Everything is paid online with Vipps. The one exception: nothing is left to pay (a 100 % code), which is
+        // confirmed straight away without a Vipps payment.
+        boolean free = totalPrice == 0;
+        appointment.setPaymentMethod(free ? PaymentMethod.FREE : PaymentMethod.VIPPS);
+        if (free) {
+            appointment.setStatus(AppointmentStatus.BOOKED);
+            appointment.setPaymentStatus(PaymentStatus.PAID);
+        } else {
             // Held, not confirmed: becomes BOOKED when Vipps confirms the payment, otherwise released
             appointment.setStatus(AppointmentStatus.PENDING_PAYMENT);
             appointment.setPaymentStatus(PaymentStatus.PENDING);
             appointment.setPaymentExpiresAt(LocalDateTime.now(clock).plusMinutes(holdMinutes));
-        } else {
-            appointment.setStatus(AppointmentStatus.BOOKED);
-            appointment.setPaymentStatus(PaymentStatus.UNPAID);
         }
 
         // 3. Save. If someone else booked the same time a moment ago, the database's exclusion constraint
@@ -151,7 +171,7 @@ public class AppointmentService {
         } catch (DataIntegrityViolationException e) {
             throw timeTaken();
         }
-        // Pay at the salon is final straight away. Online payments announce themselves in markPaid instead.
+        // A free booking is final straight away. Online payments announce themselves in markPaid instead.
         if (appointment.getStatus() == AppointmentStatus.BOOKED) {
             events.publishEvent(new BookingConfirmedEvent(saved));
         }

@@ -16,16 +16,24 @@ import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import no.aurel.backend.discount.dto.DiscountCheckResponse;
 import no.aurel.backend.discount.dto.DiscountCodeRequest;
 import no.aurel.backend.discount.dto.DiscountCodeResponse;
 
-// Admin only: /api/** is closed to everyone but the owner unless SecurityConfig lists it as public
+// Admin only, except /check: /api/** is closed to everyone but the owner unless SecurityConfig lists it as public
 @RestController
 @RequestMapping("/api/discount-codes")
 @RequiredArgsConstructor
 public class DiscountCodeController {
 
     private final DiscountCodeService service;
+
+    // Public (listed in SecurityConfig): the booking page checks a typed code. Only this one path is open,
+    // the list of all codes below stays admin only.
+    @GetMapping("/check")
+    public DiscountCheckResponse check(@RequestParam String code) {
+        return service.check(code);
+    }
 
     @GetMapping
     public List<DiscountCodeResponse> findAll() {

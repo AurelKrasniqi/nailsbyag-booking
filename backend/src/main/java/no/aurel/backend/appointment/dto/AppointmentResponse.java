@@ -27,7 +27,10 @@ public record AppointmentResponse(
         String publicToken,
         PaymentMethod paymentMethod,
         PaymentStatus paymentStatus,
-        AppointmentStatus status
+        AppointmentStatus status,
+        // The discount code used and how many kroner it took off (totalPriceNok is already reduced). Null / 0 = none.
+        String discountCode,
+        int discountNok
 ) {
 
     // One extra on the appointment: how many, and what that line cost in total
@@ -57,7 +60,9 @@ public record AppointmentResponse(
                 entity.getPublicToken(),
                 entity.getPaymentMethod(),
                 entity.getPaymentStatus(),
-                entity.getStatus()
+                entity.getStatus(),
+                entity.getDiscountCode(),
+                entity.getDiscountNok()
         );
     }
 }
