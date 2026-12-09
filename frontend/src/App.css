@@ -1306,10 +1306,23 @@
   gap: 0.5rem;
 }
 
+/* Same look as the other fields in the form (see .form-field input) */
 .discount-row input {
   flex: 1;
   min-width: 0;
+  padding: 0.6rem 0.7rem;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--ink);
   text-transform: uppercase;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  transition: border-color 0.3s ease;
+}
+
+.discount-row input:focus {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
 }
 
 .discount-applied {
