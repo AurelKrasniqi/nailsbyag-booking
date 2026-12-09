@@ -122,12 +122,19 @@ public class VippsPaymentGateway implements PaymentGateway {
     private void apiHeaders(HttpHeaders headers, String idempotencyKey) {
         headers.setBearerAuth(accessToken());
         headers.set("Ocp-Apim-Subscription-Key", subscriptionKey);
-        headers.set("Merchant-Serial-Number", merchantSerialNumber);
+        setMerchantSerialNumber(headers);
         headers.set("Vipps-System-Name", "nailsbyag");
         headers.set("Vipps-System-Version", "1.0");
         headers.setContentType(MediaType.APPLICATION_JSON);
         if (idempotencyKey != null) {
             headers.set("Idempotency-Key", idempotencyKey);
+        }
+    }
+
+    // Optional: only needed for some merchant setups (e.g. partners), so it is skipped when not configured
+    private void setMerchantSerialNumber(HttpHeaders headers) {
+        if (merchantSerialNumber != null && !merchantSerialNumber.isBlank()) {
+            headers.set("Merchant-Serial-Number", merchantSerialNumber);
         }
     }
 
@@ -139,7 +146,7 @@ public class VippsPaymentGateway implements PaymentGateway {
                     .header("client_id", clientId)
                     .header("client_secret", clientSecret)
                     .header("Ocp-Apim-Subscription-Key", subscriptionKey)
-                    .header("Merchant-Serial-Number", merchantSerialNumber)
+                    .headers(this::setMerchantSerialNumber)
                     .retrieve()
                     .body(JsonNode.class));
             accessToken = response.path("access_token").asString();
