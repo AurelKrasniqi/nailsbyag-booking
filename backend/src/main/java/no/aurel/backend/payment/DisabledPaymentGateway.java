@@ -38,7 +38,7 @@ public class DisabledPaymentGateway implements PaymentGateway {
     }
 
     @Override
-    public void refund(String reference, int amountNok) {
+    public void refund(String reference, int amountNok, int alreadyRefundedNok) {
         throw new IllegalStateException(OFF);
     }
 }

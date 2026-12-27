@@ -47,8 +47,8 @@ public class FakePaymentGateway implements PaymentGateway {
     }
 
     @Override
-    public void refund(String reference, int amountNok) {
-        log.info("Fake refund: {} ({} kr)", reference, amountNok);
+    public void refund(String reference, int amountNok, int alreadyRefundedNok) {
+        log.info("Fake refund: {} ({} kr, {} kr refunded before)", reference, amountNok, alreadyRefundedNok);
     }
 
     // The two buttons on the fake payment page

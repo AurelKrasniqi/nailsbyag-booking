@@ -41,11 +41,13 @@ export interface AdminAppointment {
   endTime: string
   comment: string | null
   paymentMethod: 'AT_SALON' | 'VIPPS' | 'FREE'
-  paymentStatus: 'UNPAID' | 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED'
+  paymentStatus: 'UNPAID' | 'PENDING' | 'PAID' | 'FAILED' | 'PARTIALLY_REFUNDED' | 'REFUNDED'
   status: 'BOOKED' | 'CANCELLED' | 'COMPLETED'
   // The discount code used (null = none) and how many kroner it took off
   discountCode: string | null
   discountNok: number
+  // Kroner already sent back to the customer
+  refundedNok: number
 }
 
 // Mirrors AddOnResponse.java, including whether the extra is switched on
@@ -170,6 +172,15 @@ export async function fetchAppointments(): Promise<AdminAppointment[]> {
 
 export async function cancelAppointment(id: number): Promise<void> {
   await adminFetch(`/api/appointments/${id}/cancel`, { method: 'PUT' })
+}
+
+// Sends part of (or all of) the money back, without cancelling the booking. Works for past bookings too.
+export async function refundAppointment(id: number, amountNok: number): Promise<AdminAppointment> {
+  const response = await adminFetch(`/api/appointments/${id}/refund`, {
+    method: 'POST',
+    body: JSON.stringify({ amountNok }),
+  })
+  return response.json()
 }
 
 // Price list. The admin sees inactive treatments and extras too (the public lists hide them).

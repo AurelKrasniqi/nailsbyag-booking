@@ -70,9 +70,9 @@ public class PaymentService {
         log.info("Released unpaid booking {}", token);
     }
 
-    // Sends the money back before the booking is cancelled
-    public void refund(AppointmentResponse appointment) {
-        gateway.refund(appointment.publicToken(), appointment.totalPriceNok());
+    // Sends amountNok back to the customer (the caller has already checked the amount with RefundRules)
+    public void refund(AppointmentResponse appointment, int amountNok) {
+        gateway.refund(appointment.publicToken(), amountNok, appointment.refundedNok());
     }
 
     private void settle(AppointmentResponse appointment) {

@@ -11,18 +11,20 @@ import { LoginForm } from './components/admin/LoginForm'
 import { MessagesPage } from './components/admin/MessagesPage'
 import { OpeningHoursEditor } from './components/admin/OpeningHoursEditor'
 import { OverviewPage } from './components/admin/OverviewPage'
+import { RefundsPage } from './components/admin/RefundsPage'
 import { PriceListEditor } from './components/admin/PriceListEditor'
 import { TermsEditor } from './components/admin/TermsEditor'
 import { UpcomingAppointments } from './components/admin/UpcomingAppointments'
 import './AdminPage.css'
 
 // The dashboard has one page per topic. The page is the part of the address after #/admin
-// (/#/admin = overview, /#/admin/timer, /#/admin/kalender, /#/admin/apningstider, /#/admin/priser, /#/admin/rabattkoder, /#/admin/meldinger, /#/admin/om-oss, /#/admin/vilkar, /#/admin/inntekt, /#/admin/regnskap).
-type PageKey = 'oversikt' | 'timer' | 'kalender' | 'apningstider' | 'priser' | 'rabattkoder' | 'meldinger' | 'om-oss' | 'vilkar' | 'inntekt' | 'regnskap'
+// (/#/admin = overview, /#/admin/timer, /#/admin/kalender, /#/admin/apningstider, /#/admin/priser, /#/admin/rabattkoder, /#/admin/meldinger, /#/admin/om-oss, /#/admin/vilkar, /#/admin/inntekt, /#/admin/regnskap, /#/admin/refusjon).
+type PageKey = 'oversikt' | 'timer' | 'kalender' | 'apningstider' | 'priser' | 'rabattkoder' | 'meldinger' | 'om-oss' | 'vilkar' | 'inntekt' | 'regnskap' | 'refusjon'
 
 const PAGES: { key: PageKey; label: string; href: string; title: string }[] = [
   { key: 'oversikt', label: 'Oversikt', href: '#/admin', title: 'Oversikt' },
   { key: 'timer', label: 'Timer', href: '#/admin/timer', title: 'Kommende timer' },
+  { key: 'refusjon', label: 'Refusjon', href: '#/admin/refusjon', title: 'Refusjon' },
   { key: 'kalender', label: 'Kalender', href: '#/admin/kalender', title: 'Kalender' },
   { key: 'apningstider', label: 'Åpningstider', href: '#/admin/apningstider', title: 'Åpningstider' },
   { key: 'priser', label: 'Priser', href: '#/admin/priser', title: 'Priser og behandlinger' },
@@ -109,6 +111,7 @@ export function AdminPage({ hash }: { hash: string }) {
               <OverviewPage employeeId={employeeId} onUnauthorized={handleUnauthorized} />
             )}
             {page === 'timer' && <UpcomingAppointments onUnauthorized={handleUnauthorized} />}
+            {page === 'refusjon' && <RefundsPage onUnauthorized={handleUnauthorized} />}
             {page === 'priser' && <PriceListEditor onUnauthorized={handleUnauthorized} />}
             {page === 'rabattkoder' && <DiscountCodesPage onUnauthorized={handleUnauthorized} />}
             {page === 'meldinger' && <MessagesPage onUnauthorized={handleUnauthorized} />}

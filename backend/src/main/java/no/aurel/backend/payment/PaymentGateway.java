@@ -25,6 +25,10 @@ public interface PaymentGateway {
     // Abandons a payment that has not been captured
     void cancel(String reference);
 
-    // Sends captured money back to the customer
-    void refund(String reference, int amountNok);
+    /**
+     * Sends captured money back to the customer. A booking can be refunded several times, so alreadyRefundedNok
+     * (what was refunded before this call) is part of the idempotency key: a retry of the same refund is
+     * performed once, but a genuinely new refund is not mistaken for a retry.
+     */
+    void refund(String reference, int amountNok, int alreadyRefundedNok);
 }

@@ -17,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import no.aurel.backend.appointment.dto.AppointmentRequest;
 import no.aurel.backend.appointment.dto.AppointmentResponse;
 import no.aurel.backend.appointment.dto.BookingResult;
+import no.aurel.backend.appointment.dto.RefundRequest;
 import no.aurel.backend.payment.BookingService;
 
 @RestController
@@ -41,6 +42,12 @@ public class AppointmentController {
     public ResponseEntity<BookingResult> create(@Valid @RequestBody AppointmentRequest request) {
         BookingResult result = bookingService.book(request);
         return ResponseEntity.created(URI.create("/api/appointments/" + result.appointment().id())).body(result);
+    }
+
+    // Sends part of the money back (or all of it) without cancelling the booking; also for past bookings
+    @PostMapping("/{id}/refund")
+    public AppointmentResponse refund(@PathVariable Long id, @Valid @RequestBody RefundRequest request) {
+        return bookingService.refund(id, request.amountNok());
     }
 
     @PutMapping("/{id}/cancel")

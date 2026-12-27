@@ -80,7 +80,7 @@ public class AccountingService {
                 .reduce((x, y) -> x + ", " + y)
                 .map(text -> " + " + text)
                 .orElse("");
-        return new AccountingLine(a.getStartTime(), treatments + extras, a.getPaymentMethod(), a.getTotalPriceNok() * 100L);
+        return new AccountingLine(a.getStartTime(), treatments + extras, a.getPaymentMethod(), (a.getTotalPriceNok() - a.getRefundedNok()) * 100L);
     }
 
     private static String describeExtra(AppointmentAddOn extra) {

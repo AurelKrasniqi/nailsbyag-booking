@@ -1072,3 +1072,191 @@
   gap: 1rem;
   white-space: nowrap;
 }
+
+/* Refusjon page */
+.refund-month {
+  margin: 0.5rem 0 1.25rem;
+}
+
+.refund-month .link-button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.refund-done {
+  padding: 0.7rem 1rem;
+  background: var(--rose-soft);
+  border-radius: 12px;
+}
+
+.refund-day h3 {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: capitalize;
+  color: var(--muted);
+}
+
+.refund-card {
+  padding: 1rem 1.1rem;
+  margin-bottom: 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.refund-card:hover {
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.06);
+}
+
+.refund-card.open {
+  border-color: var(--cta);
+  box-shadow: 0 4px 16px rgb(162 62 99 / 0.12);
+}
+
+.refund-row {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+}
+
+.refund-money {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.2rem;
+  white-space: nowrap;
+}
+
+.refund-badge {
+  padding: 0.15rem 0.6rem;
+  font-size: 0.78rem;
+  color: var(--gold);
+  background: var(--rose-soft);
+  border-radius: 999px;
+}
+
+/* Soft, rounded buttons that lift a little on hover (only on this page) */
+.admin-page .refund-open,
+.admin-page .refund-confirm .admin-button {
+  padding: 0.65rem 1.4rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgb(162 62 99 / 0.25);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease;
+}
+
+.admin-page .refund-open:hover:not(:disabled),
+.admin-page .refund-confirm .admin-button:hover:not(:disabled) {
+  box-shadow: 0 4px 12px rgb(162 62 99 / 0.35);
+  transform: translateY(-1px);
+}
+
+.admin-page .refund-open:active:not(:disabled),
+.admin-page .refund-confirm .admin-button:active:not(:disabled) {
+  box-shadow: 0 1px 3px rgb(162 62 99 / 0.3);
+  transform: translateY(0);
+}
+
+.admin-page .refund-confirm .admin-button:disabled {
+  box-shadow: none;
+}
+
+.refund-open {
+  margin-top: 0.8rem;
+}
+
+.refund-panel {
+  margin-top: 0.9rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border);
+}
+
+.refund-question {
+  margin: 0 0 0.6rem;
+  font-weight: 500;
+}
+
+.refund-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: 0.5rem;
+}
+
+.refund-choices button {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.8rem 0.5rem;
+  font: inherit;
+  font-weight: 500;
+  color: var(--ink);
+  text-align: center;
+  cursor: pointer;
+  background: var(--card-bg);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.refund-choices button:hover {
+  border-color: var(--cta);
+}
+
+.refund-choices button span {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.refund-choices button.selected {
+  color: var(--cta);
+  background: var(--rose-soft);
+  border-color: var(--cta);
+  box-shadow: 0 0 0 3px rgb(162 62 99 / 0.15);
+}
+
+.refund-choices button.selected span {
+  color: var(--cta);
+}
+
+.refund-custom {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-width: 12rem;
+  margin-top: 0.8rem;
+  font-size: 0.9rem;
+}
+
+.refund-custom input {
+  padding: 0.55rem 0.7rem;
+  font: inherit;
+  color: var(--ink);
+  background: var(--card-bg);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+}
+
+.refund-custom input:focus {
+  outline: none;
+  border-color: var(--cta);
+  box-shadow: 0 0 0 3px rgb(162 62 99 / 0.15);
+}
+
+.refund-confirm {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+.refund-confirm .admin-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.refund-warning {
+  margin: 0.6rem 0 0;
+}

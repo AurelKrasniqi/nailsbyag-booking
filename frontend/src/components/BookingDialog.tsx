@@ -272,6 +272,9 @@ export function BookingDialog({ items, extras, quantities, onQuantityChange, onC
             <fieldset className="payment-choice">
               <legend>Betaling</legend>
               <div className="payment-option selected">
+                {priceToPay > 0 && (
+                  <img className="vipps-logo" src="/vipps/vipps-logo.svg" alt="Vipps" width={64} height={16} />
+                )}
                 <span>
                   <strong>
                     {priceToPay > 0 ? `Betal med Vipps (${priceToPay} kr)` : 'Ingenting å betale'}
@@ -330,11 +333,18 @@ export function BookingDialog({ items, extras, quantities, onQuantityChange, onC
             {submitError && <p className="error">{submitError}</p>}
 
             <div className="modal-footer">
-              <button type="submit" className="button" disabled={submitting || vippsEnabled === false}>
-                {submitting
-                  ? priceToPay > 0 ? 'Sender deg til Vipps…' : 'Booker…'
-                  : priceToPay > 0 ? 'Gå til betaling' : 'Bekreft booking'}
-              </button>
+              {priceToPay > 0 && !submitting ? (
+                // The official "Betal med Vipps" button from Vipps' design toolkit. It must not be altered.
+                <button type="submit" className="vipps-pay-button" disabled={vippsEnabled === false}>
+                  <img src="/vipps/betal-med-vipps.svg" alt="Betal med Vipps" width={214} height={43} />
+                </button>
+              ) : (
+                <button type="submit" className="button" disabled={submitting || vippsEnabled === false}>
+                  {submitting
+                    ? priceToPay > 0 ? 'Sender deg til Vipps…' : 'Booker…'
+                    : 'Bekreft booking'}
+                </button>
+              )}
             </div>
           </form>
         )}

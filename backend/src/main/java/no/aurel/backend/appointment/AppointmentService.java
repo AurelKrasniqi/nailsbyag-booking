@@ -197,13 +197,24 @@ public class AppointmentService {
         }
     }
 
-    // refunded = the customer had paid online and the money has already been sent back
+    // refunded = the rest of the money has just been sent back, so the booking now counts as fully refunded
     public AppointmentResponse cancel(Long id, boolean refunded) {
         Appointment appointment = getOrThrow(id);
         appointment.setStatus(AppointmentStatus.CANCELLED);
         if (refunded) {
+            appointment.setRefundedNok(appointment.getTotalPriceNok());
             appointment.setPaymentStatus(PaymentStatus.REFUNDED);
         }
+        return AppointmentResponse.from(appointment);
+    }
+
+    // The provider has sent amountNok back: remember it. The booking itself stays as it is (the visit still happened).
+    public AppointmentResponse recordRefund(Long id, int amountNok) {
+        Appointment appointment = getOrThrow(id);
+        int refundedTotal = appointment.getRefundedNok() + amountNok;
+        appointment.setRefundedNok(refundedTotal);
+        appointment.setPaymentStatus(refundedTotal >= appointment.getTotalPriceNok()
+                ? PaymentStatus.REFUNDED : PaymentStatus.PARTIALLY_REFUNDED);
         return AppointmentResponse.from(appointment);
     }
 

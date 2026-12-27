@@ -87,7 +87,7 @@ public class VippsPaymentGateway implements PaymentGateway {
 
     @Override
     public void capture(String reference, int amountNok) {
-        modify(reference, "capture", amountNok);
+        modify(reference, "capture", amountNok, "capture");
     }
 
     @Override
@@ -100,16 +100,17 @@ public class VippsPaymentGateway implements PaymentGateway {
     }
 
     @Override
-    public void refund(String reference, int amountNok) {
-        modify(reference, "refund", amountNok);
+    public void refund(String reference, int amountNok, int alreadyRefundedNok) {
+        modify(reference, "refund", amountNok, "refund-" + alreadyRefundedNok + "-" + amountNok);
     }
 
     // capture and refund have the same shape. The idempotency key makes a retry safe: Vipps performs it only once.
-    private void modify(String reference, String action, int amountNok) {
+    // For refunds the key includes the amounts, so several separate refunds on one payment are all performed.
+    private void modify(String reference, String action, int amountNok, String idempotencyName) {
         Map<String, Object> body = Map.of("modificationAmount", amount(amountNok));
         call(() -> client.post()
                 .uri("/epayment/v1/payments/{reference}/" + action, reference)
-                .headers(h -> apiHeaders(h, reference + "-" + action))
+                .headers(h -> apiHeaders(h, reference + "-" + idempotencyName))
                 .body(body)
                 .retrieve()
                 .toBodilessEntity());

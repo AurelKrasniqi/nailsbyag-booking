@@ -31,7 +31,9 @@ export function UpcomingAppointments({ onUnauthorized }: { onUnauthorized: () =>
   }, [onUnauthorized])
 
   async function cancel(appointment: AdminAppointment) {
-    const refundNote = appointment.paymentStatus === 'PAID' ? ' Kunden har betalt med Vipps og får pengene tilbake.' : ''
+    const left = appointment.totalPriceNok - appointment.refundedNok
+    const canRefund = appointment.paymentMethod === 'VIPPS' && (appointment.paymentStatus === 'PAID' || appointment.paymentStatus === 'PARTIALLY_REFUNDED')
+    const refundNote = canRefund ? ` Kunden har betalt med Vipps og får ${left} kr tilbake.` : ''
     if (!window.confirm(`Avbestille timen til ${appointment.customerName}?${refundNote}`)) return
     setError(null)
     try {
@@ -77,7 +79,9 @@ export function UpcomingAppointments({ onUnauthorized }: { onUnauthorized: () =>
                   ? '✓ Gratis med rabattkode'
                   : a.paymentStatus === 'PAID'
                     ? '✓ Betalt med Vipps'
-                    : 'Betaler i salongen'}
+                    : a.paymentStatus === 'PARTIALLY_REFUNDED'
+                      ? `✓ Betalt med Vipps (${a.refundedNok} kr refundert)`
+                      : 'Betaler i salongen'}
               </span>
               {a.discountCode && (
                 <>

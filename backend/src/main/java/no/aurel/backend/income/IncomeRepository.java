@@ -20,7 +20,7 @@ public interface IncomeRepository extends Repository<Appointment, Long> {
             select new no.aurel.backend.income.MonthlyGross(
                 cast(extract(year from a.startTime) as integer),
                 cast(extract(month from a.startTime) as integer),
-                sum(a.totalPriceNok),
+                sum(a.totalPriceNok - a.refundedNok),
                 count(a))
             from Appointment a
             where a.status in (no.aurel.backend.appointment.AppointmentStatus.BOOKED,
@@ -32,7 +32,7 @@ public interface IncomeRepository extends Repository<Appointment, Long> {
     List<MonthlyGross> findMonthlyGross(@Param("now") LocalDateTime now);
 
     @Query("""
-            select new no.aurel.backend.income.dto.UpcomingIncome(count(a), coalesce(sum(a.totalPriceNok), 0L) * 100L)
+            select new no.aurel.backend.income.dto.UpcomingIncome(count(a), coalesce(sum(a.totalPriceNok - a.refundedNok), 0L) * 100L)
             from Appointment a
             where a.status = no.aurel.backend.appointment.AppointmentStatus.BOOKED
               and a.endTime > :now

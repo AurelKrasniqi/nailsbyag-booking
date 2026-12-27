@@ -7,7 +7,6 @@ import org.springframework.web.server.ResponseStatusException;
 import lombok.RequiredArgsConstructor;
 import no.aurel.backend.appointment.AppointmentService;
 import no.aurel.backend.appointment.PaymentMethod;
-import no.aurel.backend.appointment.PaymentStatus;
 import no.aurel.backend.appointment.dto.AppointmentRequest;
 import no.aurel.backend.appointment.dto.AppointmentResponse;
 import no.aurel.backend.appointment.dto.BookingResult;
@@ -51,18 +50,32 @@ public class BookingService {
         }
     }
 
-    // A booking that was paid online is refunded first; only if that works is it cancelled
+    // A booking that was paid online gets what is left of the money back first (it may already be partly
+    // refunded); only if that works is it cancelled
     public AppointmentResponse cancel(Long id) {
         AppointmentResponse appointment = appointmentService.findById(id);
-        boolean refund = appointment.paymentMethod() == PaymentMethod.VIPPS
-                && appointment.paymentStatus() == PaymentStatus.PAID;
+        boolean refund = RefundRules.canRefund(appointment);
         if (refund) {
-            try {
-                paymentService.refund(appointment);
-            } catch (PaymentGatewayException e) {
-                throw PaymentService.badGateway(e);
-            }
+            sendRefund(appointment, RefundRules.refundableNok(appointment));
         }
         return appointmentService.cancel(id, refund);
+    }
+
+    // Refunds part of (or all of) the money without cancelling anything. Works for past bookings too:
+    // a customer who did not show up, or who complains afterwards. The provider is asked first; only if that
+    // works do we record it, so the database never claims money was sent that was not.
+    public AppointmentResponse refund(Long id, int amountNok) {
+        AppointmentResponse appointment = appointmentService.findById(id);
+        RefundRules.validate(appointment, amountNok);
+        sendRefund(appointment, amountNok);
+        return appointmentService.recordRefund(id, amountNok);
+    }
+
+    private void sendRefund(AppointmentResponse appointment, int amountNok) {
+        try {
+            paymentService.refund(appointment, amountNok);
+        } catch (PaymentGatewayException e) {
+            throw PaymentService.badGateway(e);
+        }
     }
 }

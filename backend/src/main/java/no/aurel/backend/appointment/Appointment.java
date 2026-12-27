@@ -94,6 +94,10 @@ public class Appointment {
     @Column(name = "discount_nok", nullable = false)
     private int discountNok;
 
+    // Kroner sent back to the customer so far, across all refunds. Never more than totalPriceNok.
+    @Column(name = "refunded_nok", nullable = false)
+    private int refundedNok;
+
     // When the reminder text went out (or was deemed unnecessary). Null = still to be sent.
     @Column(name = "reminder_sent_at")
     private LocalDateTime reminderSentAt;

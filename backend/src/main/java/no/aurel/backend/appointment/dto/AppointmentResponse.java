@@ -30,7 +30,9 @@ public record AppointmentResponse(
         AppointmentStatus status,
         // The discount code used and how many kroner it took off (totalPriceNok is already reduced). Null / 0 = none.
         String discountCode,
-        int discountNok
+        int discountNok,
+        // Kroner already sent back to the customer (0 = nothing refunded)
+        int refundedNok
 ) {
 
     // One extra on the appointment: how many, and what that line cost in total
@@ -62,7 +64,8 @@ public record AppointmentResponse(
                 entity.getPaymentStatus(),
                 entity.getStatus(),
                 entity.getDiscountCode(),
-                entity.getDiscountNok()
+                entity.getDiscountNok(),
+                entity.getRefundedNok()
         );
     }
 }

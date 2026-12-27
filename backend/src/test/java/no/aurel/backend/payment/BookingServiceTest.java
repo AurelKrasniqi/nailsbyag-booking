@@ -47,7 +47,7 @@ class BookingServiceTest {
     private static AppointmentResponse booked(PaymentMethod method) {
         return new AppointmentResponse(1L, 1L, "Kari", "40012345", 2L, "Agneta", List.of(10L), List.of("Pedikyr"),
                 List.of(), 750, LocalDateTime.of(2026, 10, 20, 10, 0), LocalDateTime.of(2026, 10, 20, 11, 0), null,
-                "token", method, PaymentStatus.UNPAID, AppointmentStatus.BOOKED, null, 0);
+                "token", method, PaymentStatus.UNPAID, AppointmentStatus.BOOKED, null, 0, 0);
     }
 
     @Test
